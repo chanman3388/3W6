@@ -146,6 +146,40 @@ defaults of 127/1919/63/1471 match this exactly.)
 Dropping the adjacent thumb key buys only another 0.3 mm, because the binding
 constraint becomes the board edge rather than the keycap. Not worth a key.
 
+## Larger pads — the outline was doing all the limiting
+
+The Ø20 mm figure above assumes the board outline is frozen. It should not be:
+the halves do not need to be symmetric, and nothing sits below or outboard of
+SW17 — the nearest PCB features (C3, R5 at y≈79.8, U2 at (243.96, 82.12)) are
+all *above* it. That direction is free to grow.
+
+Re-solving with the outline allowed to move, against keycap envelopes and
+component keep-outs only:
+
+| keys dropped | centre may shift | max pad | outline growth |
+| --- | --- | --- | --- |
+| none | 0 mm | 19.6 mm | 0.4 mm |
+| none | 3 mm | 25.5 mm | 4.6 mm |
+| none | 6 mm | 29.3 mm | 7.3 mm |
+| none | 12 mm | **36.2 mm** | 6.4 mm |
+| + Enter thumb | 0 mm | 25.0 mm | 3.1 mm |
+| + Enter thumb | 3 mm | 31.0 mm | 7.3 mm |
+| + Enter thumb | 6 mm | **36.6 mm** | 6.6 mm |
+
+So a 35 mm pad is reachable with only ~6-7 mm of outline growth in the thumb
+lobe. Since Cirque only makes 16 / 23 / 35 / 40 mm, the real choice is:
+
+| | pad | centre | shift | keycap clearance | cost |
+| --- | --- | --- | --- | --- | --- |
+| A | 20 mm | (227.71, 92.97) | 2.2 mm | +1.92 mm | none — outline untouched |
+| D | 35 mm | (231.56, 104.47) | 11.9 mm | +1.10 mm | pad sits below the thumb arc |
+| E | 35 mm | (224.36, 99.87) | 6.0 mm | +1.32 mm | loses the Enter thumb key |
+
+`docs/cirque/pad_size_options.svg` overlays all of these on the real outline.
+
+Dropping the *inner* thumb key changes nothing — it is too far away to be a
+constraint.
+
 ## Plate opening (implemented)
 
 Applied to `pcb/3w6/3W6_Plate.kicad_pcb` by `tools/cirque_fit.py --apply`:
