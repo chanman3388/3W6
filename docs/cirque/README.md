@@ -15,8 +15,13 @@ Two viable paths:
 | PCB respin | not needed | required |
 | Plate + midlayer | must be remade | must be remade |
 | Cirque 5 V mod (R7/R8) | required on ATmega | not needed if moving to RP2040 |
-| Keycap clearance | ~0.5 mm | overlaps neighbour by ~5.5 mm |
-| Board edge | ~1.2 mm overhang | ~7.2 mm overhang |
+| Plate opening | Ø20.0 mm, +0.31 mm slack | needs the thumb lobe grown ~8 mm |
+| Keys lost | none (36 kept) | at least one thumb key |
+| Midplate | FR4 or printed — **not** aluminium | same |
+
+The 23 mm fits the stock outline with all 36 keys, but only once the opening is
+held to 20 mm; at 21 mm the margin collapses to +0.07 mm and at 22 mm it does
+not fit at all. See the fit table below.
 
 Recommendation: build the 23 mm version first to prove the ergonomics, then
 decide whether a 35 mm respin is worth it.
@@ -105,22 +110,113 @@ Measured from SW17 at (225.759, 94.071):
 - next edge: 14.11 mm, segment (236.5, 103.4) → (245.7, 90.3)
 - nearest neighbouring switch centres: **20.70 mm** and ~21.9 mm
 
-With a Choc keycap half-width of ~8.75 mm:
+The TM023023 datasheet (document version 1.1) gives the numbers that matter:
 
-| pad | radius | vs. 10.33 mm edge | vs. 20.70 mm switch centre |
+| | |
+| --- | --- |
+| Module diameter | **23.20 mm ±0.25** |
+| Sensing area diameter | **21.60 mm** |
+| Thickness, PCB | 0.74 mm ±0.070 |
+| Thickness, PCB + adhesive | 0.89 mm ±0.120 |
+| Thickness, PCB + adhesive + components | **5.04 mm ±0.320** |
+| Connector | 12-pin 0.5 mm FFC/FPC, Molex 78127-1128, vertical non-ZIF |
+| I2C vs SPI | leave R1 unpopulated for I2C; 470k for SPI |
+
+Note the module is 23.2 mm, not 23.0 mm, and tolerance is ±0.25 — so worst case
+it is 23.45 mm. The keycap envelope is 18 × 17 mm, from the `Dwgs.User` outline
+in `Plate_Hole.kicad_mod`, so the half-widths are 9.0 and 8.5 mm.
+
+Fit results against the real plate outline (see `tools/cirque_fit.py`, which
+flattens the Edge.Cuts beziers and solves for the best centre):
+
+| opening | web | keys | worst-case slack |
 | --- | --- | --- | --- |
-| 16 mm | 8.00 | fits | clears by 4.0 mm |
-| 23 mm | 11.50 | 1.2 mm over | needs 20.25 — clears by 0.5 mm |
-| 35 mm | 17.50 | 7.2 mm over | 5.5 mm into the keycap |
-| 40 mm | 20.00 | 9.7 mm over | 8.0 mm into the keycap |
+| 22.0 mm | 1.0 | all 36 kept | −0.18 mm — does not fit |
+| 21.0 mm | 1.0 | all 36 kept | +0.07 mm — not buildable |
+| **20.0 mm** | **1.0** | **all 36 kept** | **+0.31 mm** |
+| 20.0 mm | 1.0 | drop adjacent thumb | +0.63 mm |
+| 19.5 mm | 1.0 | all 36 kept | +0.42 mm |
 
-**The 0.5 mm clearance on the 23 mm is not a real margin** — it is inside print
-tolerance and keycap wobble. Shift the pad 2–3 mm off SW17's centre, or drop the
-adjacent thumb key.
+A 20 mm opening loses nothing. The datasheet's *reachable* range is
+128 ≤ X ≤ 1920 of 2048 and 64 ≤ Y ≤ 1472 of 1536, so the genuinely usable area
+is only **18.9 × 19.8 mm** inside the 21.6 mm sensing circle. Anything above
+about 20 mm is exposing dead border. (QMK's `CIRQUE_PINNACLE_{X,Y}_{LOWER,UPPER}`
+defaults of 127/1919/63/1471 match this exactly.)
 
-For a 35 mm respin, grow the thumb lobe downward: push the
-(196.6, 107.4) → (236.5, 103.4) edge out by ~8 mm. There is open space outside
-it; nothing else is in the way.
+Dropping the adjacent thumb key buys only another 0.3 mm, because the binding
+constraint becomes the board edge rather than the keycap. Not worth a key.
+
+## Plate opening (implemented)
+
+Applied to `pcb/3w6/3W6_Plate.kicad_pcb` by `tools/cirque_fit.py --apply`:
+
+- removed the `Weteor:Plate_Hole` module at (225.8, 94.15, rot 357)
+- added `(gr_circle (center 227.709 92.971) (end 237.709 92.971) (layer Edge.Cuts) (width 0.05))`
+
+That is a **Ø20.0 mm opening centred at (227.709, 92.971)**, 2.24 mm from SW17.
+Clearances: 11.31 mm to the board edge (need 11.00) and 12.17 mm to the nearest
+keycap envelope (need 11.85 at worst-case module tolerance).
+
+`docs/cirque/plate_opening.svg` is a 1 mm = 1 unit preview — open it in a
+browser to sanity-check it against KiCad.
+
+Note the plate's own hole sits at (225.8, 94.15) while the PCB's SW17 is at
+(225.759, 94.071). The 0.089 mm difference is rounding in the plate file and is
+not significant, but the tool locates the module by proximity rather than by
+literal coordinate match because of it.
+
+## Stack-up — verify this with calipers before cutting anything
+
+This is the biggest open risk. The module is **5.04 mm** thick with components,
+but the available depth above the main PCB is only:
+
+```
+plate      1.2 mm
+midplate   1.6-2.0 mm
+           --------
+           2.8-3.2 mm
+```
+
+The main PCB's existing 18 × 16.5 mm trackball hole gives another 1.6 mm of
+relief for the components and the FFC connector, which brings the total to
+4.4-4.8 mm — still short of 5.04 mm, implying the module would sit slightly
+proud underneath.
+
+The 5.04 mm figure is hard to reconcile with a 0.74 mm PCB and a ~1.2 mm
+connector, so it may include something not relevant here. **Measure the actual
+module before committing to a midplate thickness.**
+
+Intended assembly: the plate's 20 mm opening is the bezel window and retains the
+module from above (a 1.6 mm lip per side against the 23.2 mm body); the midplate
+pocket locates it; the main PCB supports it from below. The datasheet is explicit
+that the trackpad must be **supported from the underside** to stop it flexing
+during taps.
+
+## Do not use the aluminium midplate
+
+The datasheet says plainly: **"Avoid using conductive materials in the bezel."**
+
+Rev2's middle plate is specified as an *aluminium* PCB. An aluminium ring
+immediately around and under a capacitive sensor is exactly what that warning is
+about — expect degraded or dead sensing.
+
+For the Cirque build use the FR4 midplate or the 3D-printed midlayer from
+`prod/Rev2/3d Print/`, not the aluminium one.
+
+## Midplate — coordinate frame not yet resolved
+
+`3W6_middle_single_R.kicad_pcb` uses a **different coordinate frame** from the
+plate and PCB: its Edge.Cuts bbox is x 17.9…135.9, y 17.0…107.5, versus the
+plate's right half at x 160…285. It also contains no footprints to match
+against, so there is no reliable anchor to derive the transform automatically.
+
+The midplate pocket has not been cut for this reason. It needs:
+
+- **Ø23.70 mm** (23.2 + 0.25 tolerance + 0.25 clearance)
+- concentric with the plate opening
+
+Easiest route is to open both files in KiCad, pick a shared outline feature,
+read off the offset, and apply it — rather than have the transform guessed here.
 
 ## Which key you lose
 

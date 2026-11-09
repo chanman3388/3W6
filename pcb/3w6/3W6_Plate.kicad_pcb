@@ -502,28 +502,7 @@
     )
   )
 
-  (module Weteor:Plate_Hole (layer F.Cu) (tedit 60DC23CA) (tstamp 605921AC)
-    (at 225.8 94.15 357)
-    (fp_text reference REF** (at 0 0.5 177) (layer F.SilkS) hide
-      (effects (font (size 1 1) (thickness 0.15)))
-    )
-    (fp_text value Plate_Hole (at 0 -0.5 177) (layer F.Fab) hide
-      (effects (font (size 1 1) (thickness 0.15)))
-    )
-    (fp_line (start 9 8.5) (end 9 -8.5) (layer Dwgs.User) (width 0.12))
-    (fp_line (start -9 8.5) (end 9 8.5) (layer Dwgs.User) (width 0.12))
-    (fp_line (start -9 -8.5) (end -9 8.5) (layer Dwgs.User) (width 0.12))
-    (fp_line (start 9 -8.5) (end -9 -8.5) (layer Dwgs.User) (width 0.12))
-    (fp_line (start -6.95 6.95) (end -6.95 -6.95) (layer Edge.Cuts) (width 0.12))
-    (fp_line (start 6.95 6.95) (end -6.95 6.95) (layer Edge.Cuts) (width 0.12))
-    (fp_line (start 6.95 -6.95) (end 6.95 6.95) (layer Edge.Cuts) (width 0.12))
-    (fp_line (start -6.95 -6.95) (end 6.95 -6.95) (layer Edge.Cuts) (width 0.12))
-    (model :HomeLib:kailh_choc.step
-      (offset (xyz 0 0 -2.2))
-      (scale (xyz 1 1 1))
-      (rotate (xyz 0 0 0))
-    )
-  )
+
 
   (module Weteor:Plate_Hole (layer F.Cu) (tedit 60DC23CA) (tstamp 605921AC)
     (at 222.5 55.3)
@@ -2755,4 +2734,6 @@
       )
     )
   )
+  (gr_circle (center 227.709 92.971) (end 237.709 92.971) (layer Edge.Cuts) (width 0.05))
+
 )
