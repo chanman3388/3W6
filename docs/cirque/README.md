@@ -1,0 +1,210 @@
+# Cirque trackpad conversion
+
+Notes and measurements for fitting a Cirque GlidePoint circle trackpad to the
+3w6 rev2, replacing the Pimoroni trackball option.
+
+All figures below were measured from the KiCad sources in this repo, not
+estimated. Coordinates are in the `pcb/3w6/3W6.kicad_pcb` panel frame.
+
+## Summary
+
+Two viable paths:
+
+| | 23 mm (TM023023) | 35 mm (TM035035) |
+| --- | --- | --- |
+| PCB respin | not needed | required |
+| Plate + midlayer | must be remade | must be remade |
+| Cirque 5 V mod (R7/R8) | required on ATmega | not needed if moving to RP2040 |
+| Keycap clearance | ~0.5 mm | overlaps neighbour by ~5.5 mm |
+| Board edge | ~1.2 mm overhang | ~7.2 mm overhang |
+
+Recommendation: build the 23 mm version first to prove the ergonomics, then
+decide whether a 35 mm respin is worth it.
+
+Note there is **no 32 mm Cirque**. The circle trackpad line is 16, 23, 35 and
+40 mm. The "32 mm" figure in circulation is usually the TM035035's *sensing
+area*, which is 31 mm inside a 35 mm module.
+
+## What rev2 already gives you
+
+The `Trackball_Choc_Combi` footprint at SW17
+(`pcb/part_library/weteor.pretty/trackball_choc_combi.kicad_mod`) breaks out
+five plated through-holes, 2.54 mm pitch, 1 mm drill, at y = +13 mm from the
+footprint centre:
+
+```
+VCC   SDA   SCL   INT   GND
+```
+
+That is exactly the Cirque Pinnacle I2C pinout (VDD / SDA / SCL / DR / GND), so
+no connector work is needed to get signals onto a Cirque.
+
+### INT is not connected
+
+`pcb/3w6/3W6.sch` has `NoConn ~ 5950 5950` on the trackball INT pin. There is no
+hardware data-ready line.
+
+This is fine — QMK's `cirque_pinnacle_i2c` driver polls the status register when
+`POINTING_DEVICE_MOTION_PIN` is undefined. Just do not define it.
+
+### Right half only
+
+The I2C bus is split into two nets that are joined only through the inter-half
+USB-C cable:
+
+| net | components |
+| --- | --- |
+| `I2C_SDA_L` / `I2C_SCL_L` | U1 (ATmega32U4), R3/R4 pull-ups, J2 |
+| `I2C_SDA_R` / `I2C_SCL_R` | U2 (PCA9555), **SW17 (trackball pads)**, J3 |
+
+The trackball pads sit on the expander-half bus, so the pad works on the
+**right half only**. To mount it on the left instead, bodge two wires bridging
+`I2C_SDA_R`↔`I2C_SDA_L` and `I2C_SCL_R`↔`I2C_SCL_L` on that board.
+
+### Addressing
+
+Cirque defaults to 0x2A, the PCA9555 sits at 0x20 (`matrix.c`:
+`#define I2C_ADDR (0b0100000 << 1)`). No conflict.
+
+## The 5 V problem
+
+There is **no regulator anywhere on this board**. Checked against
+`prod/Rev2/3W6_Pcb_BOM_AU_20221018.csv`: ATmega32U4-AU, PCA9555PW, a 16 MHz
+crystal, a 500 mA fuse, and passives. VBUS feeds everything directly.
+
+- R3/R4 (4.7 k) pull SDA/SCL to **+5 V**
+- the `VCC` trackball pad **is** the 5 V rail
+
+The Cirque Pinnacle is a 2.5–3.6 V part and **its GPIO is not 5 V tolerant**.
+The Pimoroni tolerates 5 V (hence the "5VOK" silk referenced in
+`prod/build_instruction_rev2_pimoroni.md`); the Cirque does not.
+
+Two fixes:
+
+1. **Remove R7 and R8 on the Cirque module.** This is the documented mod that
+   lets it run from 5 V VDD with 5 V-tolerant I/O. Simplest path on the
+   existing board, but it is fiddly rework on a part you cannot easily replace.
+2. Add a 3.3 V LDO plus a bidirectional I2C level shifter. In spec, but at that
+   point you are adding a daughterboard anyway.
+
+Moving to RP2040 (3.3 V native) removes this problem entirely.
+
+## Fit analysis
+
+The trackball cutout through the PCB is **~18 × 16.5 mm** (Edge.Cuts in the
+footprint spans x −9…+9, y −7…+9.5).
+
+Useful consequence: a 23 mm module is *larger* than this hole, so the Cirque
+body rests on the PCB around the opening while the hole provides clearance for
+its FPC connector and underside components.
+
+Measured from SW17 at (225.759, 94.071):
+
+- nearest board edge: **10.33 mm** — the lower thumb-lobe edge, segment
+  (196.6, 107.4) → (236.5, 103.4)
+- next edge: 14.11 mm, segment (236.5, 103.4) → (245.7, 90.3)
+- nearest neighbouring switch centres: **20.70 mm** and ~21.9 mm
+
+With a Choc keycap half-width of ~8.75 mm:
+
+| pad | radius | vs. 10.33 mm edge | vs. 20.70 mm switch centre |
+| --- | --- | --- | --- |
+| 16 mm | 8.00 | fits | clears by 4.0 mm |
+| 23 mm | 11.50 | 1.2 mm over | needs 20.25 — clears by 0.5 mm |
+| 35 mm | 17.50 | 7.2 mm over | 5.5 mm into the keycap |
+| 40 mm | 20.00 | 9.7 mm over | 8.0 mm into the keycap |
+
+**The 0.5 mm clearance on the 23 mm is not a real margin** — it is inside print
+tolerance and keycap wobble. Shift the pad 2–3 mm off SW17's centre, or drop the
+adjacent thumb key.
+
+For a 35 mm respin, grow the thumb lobe downward: push the
+(196.6, 107.4) → (236.5, 103.4) edge out by ~8 mm. There is open space outside
+it; nothing else is in the way.
+
+## Which key you lose
+
+SW17 is **LAYOUT index 35, matrix position [7, 2]** — the outermost of the three
+right-hand thumb keys (layout x = 8.8). In the stock default keymap that is
+`LALT_T(KC_DEL)`.
+
+Good news ergonomically: it is not one of the two primary thumb keys, so the
+main thumb layer-taps survive untouched.
+
+The footprint is a *combi* — choc switch **or** trackball, not both — so [7, 2]
+becomes unused. Cirque tap-to-click covers the lost click function.
+
+## Firmware
+
+The 3w6 is **not a conventional QMK split**. `keyboards/3w6/rev2/rules.mk` is:
+
+```make
+CUSTOM_MATRIX = lite
+SRC += matrix.c
+I2C_DRIVER_REQUIRED = yes
+```
+
+One ATmega32U4 plus a PCA9555 I/O expander on the other half — the right-side
+matrix pins in `config.h` are `P10, P11, P12, P05 / P06, P13, P14, P01, P00`,
+which are expander ports, not MCU pins.
+
+So **do not** use `SPLIT_POINTING_ENABLE` or `POINTING_DEVICE_RIGHT`. The Cirque
+is just another device on the single TWI bus.
+
+`matrix.c` guards `i2c_init()` behind an `i2c_initialized` flag and uses the
+standard `i2c_master` driver, so the Cirque driver coexists without changes.
+
+See `firmware/qmk/keymaps/cirque/` in this repo for a working overlay.
+
+Watch flash: the ATmega32U4 has 32 KB and the stock board already carries a
+custom matrix. Pointing device plus mouse keys will be tight.
+
+## Inter-half link capacity
+
+Relevant if you respin and want SPI to the trackpad. J2/J3 pin usage:
+
+```
+A4/A9/B4/B9    VBUS          A1/A12/B1/B12  GND
+A6/B6          SCL           A7/B7          SDA
+A5/B5 (CC), A8/B8 (SBU), S1 (shield)   unused
+```
+
+The spare pads look usable but CC and SBU are unreliable through generic USB-C
+cables — many do not wire SBU at all. Treat the link as **two signal
+conductors**, which is why the original design uses I2C.
+
+**Consequence: if you want the Cirque on SPI, it must be on the same half as the
+MCU.** SPI is the better interface for a trackpad — higher sample rate, no
+contention with the matrix expander — so an RP2040 respin should move the
+pointing device to the controller half.
+
+## Toolchain state
+
+The repo is in mixed KiCad format and should be migrated before any respin:
+
+| file | format |
+| --- | --- |
+| `pcb/3w6/3W6.kicad_pcb` | `version 20211014` (KiCad 6) |
+| `pcb/3w6/3W6.sch` | `EESchema Schematic File Version 4` (KiCad 5, with `-cache.lib`) |
+| `pcb/3w6/3W6_Plate.kicad_pcb` | `version 20171130` (KiCad 5.1.10) |
+| `pcb/3w6/3W6_middle_single_{L,R}.kicad_pcb` | `version 20171130` (KiCad 5.1.10) |
+
+Board outline originates in `dev/Board Shape/Outline.FCStd` (FreeCAD) and is
+exported via DXF — outline edits start there, not in pcbnew.
+
+Plate geometry: 36 `Weteor:Plate_Hole` modules plus the trackball opening drawn
+directly as Edge.Cuts `gr_line` segments.
+
+## RP2040 notes
+
+Worth doing if you are respinning anyway:
+
+- 3.3 V native, so the whole voltage problem disappears — no R7/R8 mod, no
+  level shifter
+- retires the 32 KB flash ceiling
+- enables SPI for the trackpad (but see the link-capacity note above — put the
+  pad on the MCU half)
+
+Cost: adds a 3.3 V LDO, QSPI flash, a 12 MHz crystal and a boot button, versus
+the ATmega32U4 which needed a crystal and little else. Still cheap, still
+well-trodden, but a bigger BOM jump than it looks from the firmware side.
