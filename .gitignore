@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 .pypath
+.nix-gcroot
+*-backups/
+pcb/3w6/.route/
+# KiCad local/session files
+~*.lck
+_autosave-*
+*.bak

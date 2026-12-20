@@ -1,0 +1,120 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "6a3dd109-e739-5f2e-a04d-e61c237a37d8")
+	(paper "A4")
+	(title_block
+		(title "3W6 RP2040 + Cirque")
+	)
+	(lib_symbols)
+	(text "Two boards in one project: the halves are joined only by the USB-C link cable (J2 on the left, J3 on the right: VBUS, GND, SDA, SCL). Their nets are kept per sheet on purpose."
+		(exclude_from_sim no)
+		(at 30.48 30.48 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left bottom)
+		)
+		(uuid "0d873a24-f284-55d9-9756-1cb7faf1c715")
+	)
+	(sheet
+		(at 30.48 50.8)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "3caa3cee-845c-5261-bfe8-ab8b6fb069f8")
+		(property "Sheetname" "Left"
+			(at 30.48 50 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Left.kicad_sch"
+			(at 30.48 76.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "3W6_RP2040"
+				(path "/6a3dd109-e739-5f2e-a04d-e61c237a37d8"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 106.68 50.8)
+		(size 50.8 25.4)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "f3c1afb8-54f6-5842-9cb8-dc3362cfaea0")
+		(property "Sheetname" "Right"
+			(at 106.68 50 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "Right.kicad_sch"
+			(at 106.68 76.8 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(instances
+			(project "3W6_RP2040"
+				(path "/6a3dd109-e739-5f2e-a04d-e61c237a37d8"
+					(page "3")
+				)
+			)
+		)
+	)
+	(sheet_instances
+		(path "/"
+			(page "1")
+		)
+	)
+	(embedded_fonts no)
+)

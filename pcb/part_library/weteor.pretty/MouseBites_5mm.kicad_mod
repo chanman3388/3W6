@@ -1,0 +1,90 @@
+(footprint "MouseBites_5mm"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Panel breakaway tab mouse bites: 5 x 0.5 mm NPTH at 1.0 mm pitch, for a 5 mm tab")
+	(tags "panel tab mousebite breakaway")
+	(property "Reference" "MB**"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "45728e14-388e-4712-bfdf-427a2804448d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "MouseBites_5mm"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "3596c34c-5407-435c-8a68-697806a7a131")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "8e30d3b7-0d0b-4d09-910f-e178324e3f92")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "78ae82bc-8251-4c88-9e5a-2115f32ff396")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr board_only exclude_from_pos_files exclude_from_bom allow_missing_courtyard)
+	(duplicate_pad_numbers_are_jumpers no)
+	(pad "" np_thru_hole circle
+		(at -2 0)
+		(size 0.5 0.5)
+		(drill 0.5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "2f76b58d-2609-475d-b642-e1c8d31acbab")
+	)
+	(pad "" np_thru_hole circle
+		(at -1 0)
+		(size 0.5 0.5)
+		(drill 0.5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "f5d72be2-fdf5-4c49-8978-e022e729e484")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 0)
+		(size 0.5 0.5)
+		(drill 0.5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "c7ba9818-9eeb-457e-83ab-f3ff805959eb")
+	)
+	(pad "" np_thru_hole circle
+		(at 1 0)
+		(size 0.5 0.5)
+		(drill 0.5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "73e5ffd8-022c-4aec-81f7-9eaf1395a459")
+	)
+	(pad "" np_thru_hole circle
+		(at 2 0)
+		(size 0.5 0.5)
+		(drill 0.5)
+		(layers "*.Cu" "*.Mask")
+		(uuid "c3978c76-26bf-4794-bd4e-0fdbe2e74b76")
+	)
+	(embedded_fonts no)
+)
